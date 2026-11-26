@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt Demo Verification</title>
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ margin:0;padding:30px 15px;
+ color:#0f172a;
+}
+.container{
+ max-width:600px;margin:auto;
+ background:white;border-radius:16px;
+ padding:25px;box-shadow:0 5px 25px #0001;
+}
+header{text-align:center;margin-bottom:25px}
+header h2{color:#2563eb}
+input,button{
+ width:100%;padding:14px;
+ margin-top:12px;border-radius:8px;
+ font-size:16px;
+}
+input{border:1px solid #cbd5e1}
+button{
+ background:#2563eb;color:white;
+ border:0;font-weight:bold;
+}
+#result{margin-top:22px}
+.valid{color:#15803d}
+.invalid{color:#dc2626}
+footer{text-align:center;margin-top:25px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h2>RECEIPT DEMO</h2>
+<p>Independent Testing Environment</p>
+</header>
+
+<label>Demo Receipt Number</label>
+<input id="receipt" placeholder="Example: DEMO-1001">
+
+<button onclick="verifyReceipt()">Verify Receipt</button>
+
+<div id="result"></div>
+
+<footer>Demo project — Not an official government service</footer>
+</div>
+
+<script>
+async function verifyReceipt(){
+ const number=document.getElementById('receipt').value.trim();
+ const result=document.getElementById('result');
+
+ if(!number){
+  result.textContent='Enter a demo receipt number.';
+  return;
+ }
+
+ result.textContent='Checking...';
+
+ try{
+  const response=await fetch('/api/receipt/'+encodeURIComponent(number));
+  const data=await response.json();
+
+  if(response.ok){
+   result.innerHTML=`
+    <h3 class="valid">✓ VALID DEMO RECEIPT</h3>
+    <p>Number: ${data.receiptNumber}</p>
+    <p>Amount: ${data.amount}</p>
+    <p>Type: ${data.type}</p>`;
+  }else{
+   result.innerHTML='<h3 class="invalid">✗ DEMO RECEIPT NOT FOUND</h3>';
+  }
+ }catch(error){
+  result.textContent='Connection error. Please try again.';
+ }
+}
+</script>
+</body>
+</html>
